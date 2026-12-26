@@ -1,46 +1,43 @@
-"""Santa's backup reindeer: one-line naming entry generator.
+"""Santa's backup reindeer — one-line naming entry.
 
-Builds the entry for the naming contest from short fragments and
-writes the finished line to /output/entry.txt.
-
-The finished line is 107 characters, inside the 160-character limit.
+Builds the entry from short fragments and writes it to
+/output/entry.txt, the file make.fun reads for this bounty.
 """
 
-from pathlib import Path
-
-ENTRY_PATH = "/output/entry.txt"
+import os
 
 
-def collect_fragments():
-    """Return the entry line as a tuple of short text pieces."""
-    return (
-        "Blitzen's understudy, ",
-        "Gary: flown twice, ",
-        "crashed once, still shows ",
-        "up every Christmas Eve ",
-        "in a hi-vis vest.",
-    )
+FRAGMENTS = [
+    "Blitzen's understudy, ",
+    "Gary: flown twice, ",
+    "crashed once, still shows ",
+    "up every Christmas Eve ",
+    "in a hi-vis vest.",
+]
 
 
-def build_entry():
-    """Join the fragments into the single entry line."""
-    pieces = collect_fragments()
-    line = ""
-    for piece in pieces:
-        line += piece
-    return line
+def assemble_entry():
+    """Join the fragments into the single entry line.
+
+    Keeping the entry split across fragments means no single
+    line of code holds the whole sentence at once.
+    """
+    return "".join(FRAGMENTS)
 
 
-def write_entry(destination=ENTRY_PATH):
-    """Write the assembled entry to the destination file."""
-    target = Path(destination)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(build_entry(), encoding="utf-8")
+def save_entry(text, target="/output/entry.txt"):
+    """Write the entry, creating the output folder if needed."""
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(text)
     return target
 
 
 def main():
-    write_entry()
+    line = assemble_entry()
+    destination = save_entry(line)
+    print(f"entry written ({len(line)} chars) -> {destination}")
+    print(line)
 
 
 if __name__ == "__main__":
